@@ -63,28 +63,37 @@ canvas{
   transform:translateY(0);
 }
 
-/* LỜI CHÚC TRONG TRÁI TIM */
+/* LỜI CHÚC TRONG TRÁI TIM - TỐI ƯU ĐIỆN THOẠI */
 #final-message{
   position:absolute;
   z-index:3;
   left:50%;
   top:40%;
-  width:min(45%,570px);
+  width:min(34vw,440px);
+  max-width:calc(100vw - 24px);
+  max-height:min(24vh,160px);
+  overflow:hidden;
+  padding:0 3px;
+
   transform:translate(-50%,-50%) translateY(10px);
   text-align:center;
+
   font-family:"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif;
-  font-size:clamp(13px,1.65vw,21px);
+  font-size:clamp(9px,1.35vw,18px);
   font-style:italic;
   font-weight:400;
-  line-height:1.55;
-  letter-spacing:.01em;
+  line-height:1.35;
+  letter-spacing:0;
+
   color:#FFD6EB;
   text-shadow:
     0 0 8px rgba(245,164,208,.45),
     0 0 18px rgba(245,164,208,.2);
+
   opacity:0;
   transition:opacity 2s ease,transform 2s ease;
   pointer-events:none;
+  overflow-wrap:break-word;
 }
 
 #final-message.show{
@@ -192,9 +201,9 @@ canvas{
 @media (max-height:430px){
   #final-message{
     top:39%;
-    width:46%;
-    font-size:clamp(11px,2.1vh,17px);
-    line-height:1.42;
+    font-size:clamp(9px,1.35vw,15px);
+    line-height:1.3;
+    max-height:23vh;
   }
 
   #final-cake{
@@ -203,11 +212,11 @@ canvas{
   }
 }
 
-/* ĐIỆN THOẠI NHỎ */
 @media (max-width:700px){
   #final-message{
-    width:49%;
-    font-size:clamp(11px,2vw,16px);
+    width:34vw;
+    font-size:clamp(9px,2.6vw,14px);
+    line-height:1.3;
   }
 }
 </style>
@@ -370,6 +379,13 @@ let done=false;
 
 let audio=null;
 let audioOn=false;
+
+// Ghi nhớ người xem có muốn nghe nhạc hay không
+let musicWanted=true;
+
+// Trạng thái tạm dừng khi xoay điện thoại dọc
+let portraitPaused=false;
+let portraitPausedAt=0;
 
 let countdownStep=-1;
 let countdownSettledAt=0;
@@ -1066,7 +1082,7 @@ function tick(now){
 
 
 /* =========================================
-   20. XOAY NGANG ĐIỆN THOẠI
+   20. XOAY NGANG VÀ TẠM DỪNG KHI XOAY DỌC
    ========================================= */
 
 function portraitPhone(){
@@ -1077,15 +1093,66 @@ function portraitPhone(){
   return mobile&&matchMedia("(orientation:portrait)").matches;
 }
 
+function pauseSceneTime(duration){
+  if(sceneStart) sceneStart+=duration;
+
+  if(countdownSettledAt) countdownSettledAt+=duration;
+  if(countdownHoldUntil) countdownHoldUntil+=duration;
+
+  if(settledSince) settledSince+=duration;
+  if(subtitleFinishedAt) subtitleFinishedAt+=duration;
+  if(heartSettledSince) heartSettledSince+=duration;
+}
+
+async function resumeWantedMusic(){
+  if(!musicWanted||!audio||!audio.paused)return;
+
+  try{
+    await audio.play();
+  }catch(error){
+    audioOn=false;
+    updateSoundButton();
+  }
+}
+
 function orientation(){
 
+  // ĐIỆN THOẠI ĐANG DỌC
   if(portraitPhone()){
+
+    if(!portraitPaused){
+      portraitPaused=true;
+      portraitPausedAt=performance.now();
+    }
+
     rotate.classList.remove("hide");
     started=false;
+
+    // Tạm dừng nhạc nhưng không xóa trạng thái muốn nghe nhạc
+    if(audio&&!audio.paused){
+      audio.pause();
+    }
+
     return;
   }
 
+  // ĐIỆN THOẠI ĐÃ XOAY NGANG
   rotate.classList.add("hide");
+
+  // Bù lại khoảng thời gian điện thoại bị xoay dọc
+  if(portraitPaused){
+
+    const pausedDuration=
+      performance.now()-portraitPausedAt;
+
+    pauseSceneTime(pausedDuration);
+
+    portraitPaused=false;
+    portraitPausedAt=0;
+
+    // Không tính khoảng thời gian tạm dừng vào khung hình
+    last=performance.now();
+  }
 
   if(scene===0){
     started=true;
@@ -1093,6 +1160,9 @@ function orientation(){
   }else{
     started=true;
   }
+
+  // Chỉ phát lại nếu trước đó người xem vẫn muốn nghe nhạc
+  resumeWantedMusic();
 }
 
 addEventListener("resize",()=>{
@@ -1109,72 +1179,100 @@ addEventListener("orientationchange",()=>{
 
 
 /* =========================================
-   21. NHẠC NỀN
+   21. NHẠC NỀN - ĐỒNG BỘ VỚI XOAY MÀN HÌNH
    ========================================= */
 
-// Khởi tạo audio
-function initAudio() {
-  if (!audio) {
-    audio = new Audio(CONFIG.audioFile);
-    audio.loop = true;
-    audio.volume = 0.45;
-    audio.preload = "auto";
+function initAudio(){
+
+  if(!audio){
+    audio=new Audio(CONFIG.audioFile);
+    audio.loop=true;
+    audio.volume=.45;
+    audio.preload="auto";
+
+    audio.addEventListener("play",()=>{
+      audioOn=true;
+      updateSoundButton();
+    });
+
+    audio.addEventListener("pause",()=>{
+      audioOn=false;
+      updateSoundButton();
+    });
+
+    audio.addEventListener("error",()=>{
+      audioOn=false;
+      updateSoundButton();
+    });
   }
+
   return audio;
 }
 
-// Cập nhật nút âm thanh
-function updateSoundButton() {
-  soundBtn.innerHTML = audioOn
+function updateSoundButton(){
+  soundBtn.innerHTML=audioOn
     ? "♫ &nbsp; TẮT NHẠC"
     : "♫ &nbsp; BẬT NHẠC";
 }
 
 // Tự động phát nhạc khi mở website
-async function autoPlayMusic() {
-  if (!CONFIG.audioFile) {
-    soundBtn.textContent = "CHƯA THÊM NHẠC";
+async function autoPlayMusic(){
+
+  if(!CONFIG.audioFile){
+    soundBtn.textContent="CHƯA THÊM NHẠC";
     return;
   }
 
-  const player = initAudio();
+  const player=initAudio();
 
-  try {
-    await player.play();
+  musicWanted=true;
 
-    audioOn = true;
+  // Nếu điện thoại đang dọc thì chờ đến khi xoay ngang
+  if(portraitPhone()){
+    audioOn=false;
     updateSoundButton();
+    return;
+  }
 
-  } catch (error) {
-    // Trình duyệt chặn autoplay
-    audioOn = false;
+  try{
+    await player.play();
+  }catch(error){
+    audioOn=false;
     updateSoundButton();
   }
 }
 
-// Nhấn nút để bật hoặc tắt nhạc
-soundBtn.addEventListener("click", async () => {
-  const player = initAudio();
+// Người xem chủ động bật hoặc tắt nhạc
+soundBtn.addEventListener("click",async()=>{
 
-  try {
-    if (audioOn) {
-      player.pause();
-      audioOn = false;
-    } else {
+  const player=initAudio();
+
+  if(audioOn){
+
+    // Người xem đã chủ động tắt nhạc
+    musicWanted=false;
+
+    player.pause();
+
+    audioOn=false;
+    updateSoundButton();
+
+  }else{
+
+    // Người xem muốn bật nhạc
+    musicWanted=true;
+
+    // Không phát nhạc khi đang ở màn hình dọc
+    if(portraitPhone())return;
+
+    try{
       await player.play();
-      audioOn = true;
+    }catch(error){
+      audioOn=false;
+      updateSoundButton();
     }
-
-    updateSoundButton();
-
-  } catch (error) {
-    audioOn = false;
-    updateSoundButton();
   }
 });
-
-// Chạy ngay khi website khởi động
-autoPlayMusic();
 
 /* =========================================
    22. KHỞI CHẠY
@@ -1182,6 +1280,7 @@ autoPlayMusic();
 
 resize();
 orientation();
+autoPlayMusic();
 requestAnimationFrame(tick);
 
 </script>
