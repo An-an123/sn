@@ -1,0 +1,1189 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Happy Birthday</title>
+
+<style>
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#000;
+  color:#fff;
+  font-family:Arial,sans-serif;
+}
+
+#app{
+  position:relative;
+  width:100vw;
+  height:100dvh;
+  overflow:hidden;
+  background:#000;
+}
+
+canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+}
+
+/* CHỮ PHỤ */
+#subtitle{
+  position:absolute;
+  z-index:3;
+  left:5%;
+  width:90%;
+  top:70%;
+  transform:translateY(12px);
+  text-align:center;
+  font-family:"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif;
+  font-size:clamp(15px,2.6vw,28px);
+  font-style:italic;
+  font-weight:400;
+  line-height:1.5;
+  letter-spacing:.015em;
+  color:#FFD6EB;
+  text-shadow:0 0 10px rgba(245,164,208,.3);
+  opacity:0;
+  transition:opacity 1.8s ease,transform 1.8s ease;
+  pointer-events:none;
+}
+
+#subtitle.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* LỜI CHÚC TRONG TRÁI TIM */
+#final-message{
+  position:absolute;
+  z-index:3;
+  left:50%;
+  top:40%;
+  width:min(45%,570px);
+  transform:translate(-50%,-50%) translateY(10px);
+  text-align:center;
+  font-family:"Palatino Linotype","Book Antiqua",Georgia,"Times New Roman",serif;
+  font-size:clamp(13px,1.65vw,21px);
+  font-style:italic;
+  font-weight:400;
+  line-height:1.55;
+  letter-spacing:.01em;
+  color:#FFD6EB;
+  text-shadow:
+    0 0 8px rgba(245,164,208,.45),
+    0 0 18px rgba(245,164,208,.2);
+  opacity:0;
+  transition:opacity 2s ease,transform 2s ease;
+  pointer-events:none;
+}
+
+#final-message.show{
+  opacity:1;
+  transform:translate(-50%,-50%) translateY(0);
+}
+
+/* BÁNH SINH NHẬT */
+#final-cake{
+  position:absolute;
+  z-index:3;
+  left:50%;
+  top:68%;
+  width:clamp(105px,15vw,205px);
+  transform:translate(-50%,-50%) translateY(12px) scale(.92);
+  opacity:0;
+  transition:
+    opacity 1.8s ease,
+    transform 1.8s ease;
+  pointer-events:none;
+  filter:drop-shadow(0 0 12px rgba(245,164,208,.28));
+}
+
+#final-cake.show{
+  opacity:1;
+  transform:translate(-50%,-50%) translateY(0) scale(1);
+}
+
+#final-cake svg{
+  display:block;
+  width:100%;
+  height:auto;
+  overflow:visible;
+}
+
+/* MÀN HÌNH CHỜ XOAY NGANG */
+#rotate{
+  position:absolute;
+  inset:0;
+  z-index:5;
+  background:#000;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:24px;
+  transition:opacity .5s;
+}
+
+#rotate.hide{
+  opacity:0;
+  pointer-events:none;
+}
+
+.phone{
+  width:clamp(75px,13vh,125px);
+  margin-bottom:20px;
+  animation:float 1.8s ease-in-out infinite;
+}
+
+.phone svg{
+  width:100%;
+  fill:none;
+  stroke:#F5A4D0;
+  stroke-width:4;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+#rotate h1{
+  font-size:clamp(17px,3vw,29px);
+  letter-spacing:.07em;
+  line-height:1.4;
+  margin:0;
+  font-weight:800;
+}
+
+#rotate p{
+  font-size:clamp(13px,1.8vw,18px);
+  color:#C99AB8;
+  margin:12px 0 0;
+}
+
+#sound{
+  position:absolute;
+  z-index:4;
+  right:max(14px,env(safe-area-inset-right));
+  bottom:max(14px,env(safe-area-inset-bottom));
+  border:1px solid #754D69;
+  border-radius:30px;
+  padding:9px 13px;
+  color:#F5A4D0;
+  background:#090609cc;
+  font-size:10px;
+  font-weight:bold;
+  letter-spacing:.1em;
+}
+
+@keyframes float{
+  50%{transform:translateY(-8px) rotate(3deg)}
+}
+
+/* MÀN HÌNH NGANG THẤP */
+@media (max-height:430px){
+  #final-message{
+    top:39%;
+    width:46%;
+    font-size:clamp(11px,2.1vh,17px);
+    line-height:1.42;
+  }
+
+  #final-cake{
+    top:69%;
+    width:clamp(85px,14vh,130px);
+  }
+}
+
+/* ĐIỆN THOẠI NHỎ */
+@media (max-width:700px){
+  #final-message{
+    width:49%;
+    font-size:clamp(11px,2vw,16px);
+  }
+}
+</style>
+</head>
+
+<body>
+<main id="app">
+
+  <canvas id="screen"></canvas>
+
+  <div id="subtitle"></div>
+
+  <div id="final-message">
+    Chúc chị sinh nhật vui vẻ nha! Mong chị lúc nào cũng khỏe mạnh,
+    bớt áp lực và gặp nhiều chuyện may mắn, giữ được sự vui vẻ,
+    bình yên, hạnh phúc như bây giờ.
+  </div>
+
+  <div id="final-cake">
+    <svg viewBox="0 0 240 175" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="cakeBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFD6EB"/>
+          <stop offset="1" stop-color="#E88CBF"/>
+        </linearGradient>
+        <linearGradient id="cakeTop" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#FFF0F7"/>
+          <stop offset="1" stop-color="#F5A4D0"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Đĩa bánh -->
+      <ellipse cx="120" cy="151" rx="91" ry="12"
+        fill="#754D69" opacity=".5"/>
+      <path d="M31 145 Q120 160 209 145"
+        fill="none" stroke="#FFD6EB" stroke-width="2"/>
+
+      <!-- Thân bánh -->
+      <path d="M49 94 Q120 105 191 94
+        L184 143 Q120 158 56 143 Z"
+        fill="url(#cakeBody)"
+        stroke="#FFD6EB" stroke-width="2"/>
+
+      <!-- Lớp kem phủ -->
+      <path d="M49 94
+        Q120 108 191 94
+        Q195 105 181 110
+        Q172 115 166 107
+        Q157 119 146 111
+        Q135 123 124 112
+        Q111 123 101 112
+        Q88 121 79 110
+        Q66 118 58 108
+        Q49 105 49 94"
+        fill="url(#cakeTop)"
+        stroke="#FFD6EB" stroke-width="2"/>
+
+      <!-- Trang trí thân bánh -->
+      <path d="M61 121 Q120 132 179 121"
+        fill="none" stroke="#C96F9F" stroke-width="2"
+        stroke-dasharray="3 7" opacity=".8"/>
+
+      <circle cx="82" cy="132" r="3" fill="#FFF0F7"/>
+      <circle cx="120" cy="138" r="3" fill="#FFF0F7"/>
+      <circle cx="158" cy="132" r="3" fill="#FFF0F7"/>
+
+      <!-- Nến -->
+      <rect x="91" y="49" width="9" height="42" rx="3"
+        fill="#F7C2DE" stroke="#FFD6EB" stroke-width="1"/>
+      <rect x="116" y="43" width="9" height="48" rx="3"
+        fill="#F5A4D0" stroke="#FFD6EB" stroke-width="1"/>
+      <rect x="141" y="49" width="9" height="42" rx="3"
+        fill="#F7C2DE" stroke="#FFD6EB" stroke-width="1"/>
+
+      <!-- Sọc nến -->
+      <path d="M92 59l7-5M92 73l7-5M117 55l7-5M117 70l7-5M142 59l7-5M142 73l7-5"
+        stroke="#FFF0F7" stroke-width="2" stroke-linecap="round"/>
+
+      <!-- Ngọn lửa -->
+      <path d="M95 45 Q82 31 96 18 Q109 33 95 45"
+        fill="#FFD6A5" stroke="#FFF0C9" stroke-width="1.5"/>
+      <path d="M120 39 Q107 24 121 10 Q134 25 120 39"
+        fill="#FFD6A5" stroke="#FFF0C9" stroke-width="1.5"/>
+      <path d="M145 45 Q132 31 146 18 Q159 33 145 45"
+        fill="#FFD6A5" stroke="#FFF0C9" stroke-width="1.5"/>
+
+      <!-- Ngôi sao trang trí -->
+      <path d="M24 68l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"
+        fill="#FFD6EB"/>
+      <path d="M211 67l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"
+        fill="#FFD6EB"/>
+    </svg>
+  </div>
+
+  <section id="rotate">
+    <div class="phone">
+      <svg viewBox="0 0 120 120">
+        <rect x="35" y="18" width="42" height="78" rx="8"/>
+        <path d="M49 27h14M83 35c18 8 22 31 8 46M89 68l2 13 13-4"/>
+      </svg>
+    </div>
+    <h1>VUI LÒNG XOAY NGANG ĐIỆN THOẠI</h1>
+    <p>Hãy xoay ngang điện thoại để bắt đầu món quà đặc biệt này</p>
+  </section>
+
+  <button id="sound">♫ &nbsp; BẬT NHẠC</button>
+</main>
+
+<script>
+/* =========================================
+   1. CẤU HÌNH
+   ========================================= */
+
+const CONFIG={
+  birthDate:"28.11.2002",
+  birthdayDate:"28.11.2026",
+  age:"24+",
+
+  countdownStable:380,
+  countdownHold:420,
+
+  subtitleFade:1800,
+  finalHold:3000,
+
+  matrixText:"HAPPY BIRTHDAY",
+  audioFile:"./music/birthday.mp3",
+
+  colors:{
+    pink:"#F5A4D0",
+    pinkLight:"#FFD6EB"
+  }
+};
+
+
+/* =========================================
+   2. KHỞI TẠO
+   ========================================= */
+
+const canvas=document.querySelector("#screen");
+const ctx=canvas.getContext("2d");
+const subtitle=document.querySelector("#subtitle");
+const finalMessage=document.querySelector("#final-message");
+const finalCake=document.querySelector("#final-cake");
+const rotate=document.querySelector("#rotate");
+const soundBtn=document.querySelector("#sound");
+
+const rand=(a,b)=>Math.random()*(b-a)+a;
+const chars=CONFIG.matrixText.replace(/\s/g,"");
+
+let W=0,H=0,D=1;
+let columns=[];
+let particles=[];
+
+let scene=0;
+let sceneStart=0;
+let last=0;
+
+let started=false;
+let done=false;
+
+let audio=null;
+let audioOn=false;
+
+let countdownStep=-1;
+let countdownSettledAt=0;
+let countdownHoldUntil=0;
+let countdownComplete=false;
+
+let settledSince=0;
+let subtitleStarted=false;
+let subtitleFinishedAt=0;
+
+let heartSettledSince=0;
+let finalMessageStarted=false;
+
+
+/* =========================================
+   3. KÍCH THƯỚC
+   ========================================= */
+
+function resize(){
+  W=innerWidth;
+  H=innerHeight;
+  D=Math.min(devicePixelRatio||1,2);
+
+  canvas.width=Math.round(W*D);
+  canvas.height=Math.round(H*D);
+  ctx.setTransform(D,0,0,D,0,0);
+
+  makeColumns();
+
+  if(scene>0){
+    setTargets(contentFor(scene),true);
+  }
+}
+
+
+/* =========================================
+   4. MATRIX RAIN
+   ========================================= */
+
+function makeColumns(){
+  const gap=23;
+  const n=Math.ceil(W/gap)+2;
+
+  columns=Array.from({length:n},(_,i)=>{
+    const size=rand(14,18);
+    const offset=Math.floor(rand(0,chars.length));
+    const len=Math.floor(rand(12,22));
+
+    return{
+      x:i*gap,
+      y:rand(-H,H),
+      speed:rand(85,135),
+      len,
+      size,
+      stream:Array.from(
+        {length:len},
+        (_,j)=>chars[(offset+j)%chars.length]
+      ),
+      opacity:rand(.10,.20)
+    };
+  });
+}
+
+function matrix(dt){
+  columns.forEach(c=>{
+    c.y+=c.speed*dt;
+
+    if(c.y-c.len*c.size>H+30){
+      c.y=rand(-H,-20);
+      c.speed=rand(85,135);
+      c.len=Math.floor(rand(12,22));
+
+      const offset=Math.floor(rand(0,chars.length));
+
+      c.stream=Array.from(
+        {length:c.len},
+        (_,j)=>chars[(offset+j)%chars.length]
+      );
+    }
+
+    for(let j=0;j<c.len;j++){
+      const y=c.y-j*c.size;
+      if(y< -25||y>H+20)continue;
+
+      ctx.globalAlpha=c.opacity*(1-j/c.len);
+      ctx.fillStyle=CONFIG.colors.pink;
+      ctx.font=`bold ${c.size}px monospace`;
+      ctx.textAlign="center";
+      ctx.fillText(c.stream[j],c.x,y);
+    }
+  });
+
+  ctx.globalAlpha=1;
+}
+
+
+/* =========================================
+   5. HẠT SÁNG
+   ========================================= */
+
+class Particle{
+  constructor(x,y){
+    this.x=rand(0,W);
+    this.y=rand(0,H);
+    this.tx=x;
+    this.ty=y;
+    this.vx=0;
+    this.vy=0;
+    this.size=rand(1.05,1.35);
+    this.alpha=rand(.94,1);
+    this.phase=rand(0,Math.PI*2);
+  }
+
+  update(dt,now){
+    const oldX=this.x;
+    const oldY=this.y;
+
+    const k=1-Math.exp(-dt*9.5);
+
+    this.x+=(this.tx-this.x)*k;
+    this.y+=(this.ty-this.y)*k;
+
+    if(dt>0){
+      this.vx=(this.x-oldX)/dt;
+      this.vy=(this.y-oldY)/dt;
+    }
+  }
+
+  draw(now){
+    const glow=.95+Math.sin(now*.0015+this.phase)*.05;
+
+    ctx.globalAlpha=this.alpha*glow;
+    ctx.fillStyle=CONFIG.colors.pink;
+
+    ctx.beginPath();
+    ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+    ctx.fill();
+  }
+}
+
+
+/* =========================================
+   6. TẠO HẠT TỪ CHỮ
+   CẢI THIỆN ĐỘ ĐỀU VÀ ĐỘ NÉT
+   ========================================= */
+
+function sampleTextCanvas(off){
+  const c=off.getContext("2d");
+  const data=c.getImageData(0,0,off.width,off.height).data;
+
+  const pts=[];
+
+  // Lưới lấy mẫu đều, tránh các khoảng trống bất thường
+  const step=1.3;
+
+  for(let y=0;y<off.height;y+=step){
+    for(let x=0;x<off.width;x+=step){
+      const ix=Math.floor(x);
+      const iy=Math.floor(y);
+      const alpha=data[(iy*off.width+ix)*4+3];
+
+      if(alpha>90){
+        pts.push({x,y});
+      }
+    }
+  }
+
+  return pts;
+}
+
+function textPoints(lines,opt={}){
+  const arr=Array.isArray(lines)?lines:[lines];
+
+  const off=document.createElement("canvas");
+  const c=off.getContext("2d");
+
+  off.width=Math.ceil(W);
+  off.height=Math.ceil(H);
+
+  const maxW=W*(opt.maxWidth||.88);
+  let fs=opt.size||H*.16;
+
+  const weight=900;
+  const gap=opt.gap||1.15;
+
+  // Ưu tiên font đậm có hình dáng rõ ràng
+  const fontFamily='"Arial Black",Impact,Arial,sans-serif';
+
+  while(fs>12){
+    c.font=`${weight} ${fs}px ${fontFamily}`;
+
+    const widest=Math.max(
+      ...arr.map(t=>c.measureText(t).width)
+    );
+
+    if(widest<=maxW)break;
+    fs*=.94;
+  }
+
+  const lineHeight=fs*gap;
+  const totalHeight=lineHeight*arr.length;
+
+  c.clearRect(0,0,off.width,off.height);
+  c.textAlign="center";
+  c.textBaseline="middle";
+  c.fillStyle="#fff";
+  c.lineJoin="round";
+  c.miterLimit=2;
+
+  // Viền vừa phải, tránh làm bít các khoảng trống trong chữ
+  c.lineWidth=Math.max(2,fs*.035);
+  c.strokeStyle="#fff";
+  c.font=`${weight} ${fs}px ${fontFamily}`;
+
+  let y=H/2-totalHeight/2+lineHeight/2;
+
+  arr.forEach(t=>{
+    c.strokeText(t,W/2,y,maxW);
+    c.fillText(t,W/2,y,maxW);
+    y+=lineHeight;
+  });
+
+  return sampleTextCanvas(off);
+}
+
+
+/* =========================================
+   7. TRÁI TIM
+   ========================================= */
+
+function heartPoints(){
+  const pts=[];
+
+  // Thu nhỏ trái tim để có không gian cho lời chúc và bánh
+  const s=Math.min(W*.0165,H*.024);
+  const cx=W/2;
+  const cy=H*.47;
+
+  for(let i=0;i<1800;i++){
+    const t=i/1800*Math.PI*2;
+
+    const x=16*Math.sin(t)**3;
+    const y=13*Math.cos(t)
+      -5*Math.cos(2*t)
+      -2*Math.cos(3*t)
+      -Math.cos(4*t);
+
+    pts.push({
+      x:cx+x*s,
+      y:cy-y*s
+    });
+  }
+
+  return pts;
+}
+
+
+/* =========================================
+   8. NỘI DUNG CHỮ CHÍNH
+   ========================================= */
+
+function contentFor(s){
+  switch(s){
+
+    case 1:
+      return textPoints(["3"],{
+        size:Math.min(H*.25,W*.18),
+        maxWidth:.65
+      });
+
+    case 2:
+      return textPoints([CONFIG.birthDate],{
+        size:H*.18,
+        maxWidth:.88
+      });
+
+    case 4:
+      return textPoints([CONFIG.birthdayDate],{
+        size:H*.17,
+        maxWidth:.9
+      });
+
+    case 5:
+      return textPoints(["HAPPY","BIRTHDAY"],{
+        size:H*.17,
+        maxWidth:.84,
+        gap:1.15
+      });
+
+    case 6:
+      return textPoints(["NGUYỄN LIỄU","PHƯƠNG NGÂN"],{
+        size:H*.135,
+        maxWidth:.9,
+        gap:1.28
+      });
+
+    case 7:
+      return textPoints([CONFIG.age],{
+        size:H*.23,
+        maxWidth:.7
+      });
+
+    case 8:
+      return heartPoints();
+
+    default:
+      return [];
+  }
+}
+
+
+/* =========================================
+   9. CHỮ PHỤ
+   ========================================= */
+
+const subtitleContent={
+  2:"Ngày một thiên thần nhỏ chào đời",
+  4:"Hôm nay là ngày đặc biệt của bạn",
+  7:"Một chặng đường mới bắt đầu"
+};
+
+function setSubtitle(text){
+  subtitle.classList.remove("show");
+  subtitle.textContent=text||"";
+  subtitle.style.display=text?"block":"none";
+  subtitle.style.top="70%";
+}
+
+
+/* =========================================
+   10. ĐƯA HẠT VÀO VỊ TRÍ
+   ========================================= */
+
+function setTargets(pts,instant=false){
+  while(particles.length<pts.length){
+    particles.push(new Particle(rand(0,W),rand(0,H)));
+  }
+
+  particles.length=pts.length;
+
+  particles.forEach((p,i)=>{
+    p.tx=pts[i].x;
+    p.ty=pts[i].y;
+
+    if(instant){
+      p.x=p.tx;
+      p.y=p.ty;
+      p.vx=0;
+      p.vy=0;
+    }
+  });
+}
+
+
+/* =========================================
+   11. KIỂM TRA HẠT ĐÃ HỘI TỤ
+   ========================================= */
+
+function isSettled(){
+  if(!particles.length)return true;
+
+  let maxDistance=0;
+  let maxSpeed=0;
+
+  for(const p of particles){
+    const dx=p.tx-p.x;
+    const dy=p.ty-p.y;
+
+    const distance=Math.hypot(dx,dy);
+    const speed=Math.hypot(p.vx,p.vy);
+
+    if(distance>maxDistance)maxDistance=distance;
+    if(speed>maxSpeed)maxSpeed=speed;
+  }
+
+  return maxDistance<1.65&&maxSpeed<12;
+}
+
+
+/* =========================================
+   12. TRANG TRÍ CẢNH CUỐI
+   ========================================= */
+
+const decorations=[
+  [.16,.25,3], [.22,.43,2], [.28,.17,2],
+  [.34,.72,2], [.39,.22,3], [.45,.82,2],
+  [.55,.82,2], [.61,.22,3], [.66,.72,2],
+  [.72,.17,2], [.78,.43,2], [.84,.25,3],
+  [.19,.65,2], [.81,.65,2], [.5,.12,2],
+  [.11,.48,2], [.89,.48,2]
+];
+
+function drawStar(x,y,r,rotation,alpha){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(rotation);
+  ctx.globalAlpha=alpha;
+  ctx.strokeStyle="#FFD6EB";
+  ctx.lineWidth=1.3;
+  ctx.beginPath();
+  ctx.moveTo(-r,0);
+  ctx.lineTo(r,0);
+  ctx.moveTo(0,-r);
+  ctx.lineTo(0,r);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawFinalDecor(now){
+  if(scene!==8)return;
+
+  decorations.forEach((d,i)=>{
+    const pulse=.35+.45*(.5+.5*Math.sin(now*.0015+i*1.7));
+    const x=W*d[0];
+    const y=H*d[1];
+
+    drawStar(x,y,d[2],Math.PI/4,pulse);
+  });
+
+  // Những chấm sáng nhỏ chạy quanh vùng trái tim
+  for(let i=0;i<24;i++){
+    const a=now*.00018+i*Math.PI*2/24;
+    const rx=W*.34;
+    const ry=H*.34;
+
+    const x=W/2+Math.cos(a)*rx;
+    const y=H*.47+Math.sin(a)*ry;
+
+    ctx.globalAlpha=.25+.35*(.5+.5*Math.sin(now*.002+i));
+    ctx.fillStyle="#F5A4D0";
+    ctx.beginPath();
+    ctx.arc(x,y,1.3,0,Math.PI*2);
+    ctx.fill();
+  }
+
+  ctx.globalAlpha=1;
+}
+
+
+/* =========================================
+   13. BẮT ĐẦU CẢNH
+   ========================================= */
+
+function begin(s,now=performance.now()){
+  scene=s;
+  sceneStart=now;
+
+  countdownStep=-1;
+  countdownSettledAt=0;
+  countdownHoldUntil=0;
+  countdownComplete=false;
+
+  settledSince=0;
+  subtitleStarted=false;
+  subtitleFinishedAt=0;
+
+  heartSettledSince=0;
+  finalMessageStarted=false;
+
+  subtitle.classList.remove("show");
+  finalMessage.classList.remove("show");
+  finalCake.classList.remove("show");
+
+  setSubtitle("");
+  setTargets(contentFor(s));
+}
+
+
+/* =========================================
+   14. ĐẾM NGƯỢC 3 - 2 - 1
+   ========================================= */
+
+function updateCountdown(now){
+
+  if(countdownStep===-1){
+    countdownStep=0;
+
+    setTargets(textPoints(["3"],{
+      size:Math.min(H*.25,W*.18),
+      maxWidth:.65
+    }));
+
+    return;
+  }
+
+  if(countdownComplete)return;
+
+  if(!countdownSettledAt){
+    if(isSettled()){
+      countdownSettledAt=now;
+    }
+    return;
+  }
+
+  if(!isSettled()){
+    countdownSettledAt=0;
+    countdownHoldUntil=0;
+    return;
+  }
+
+  if(now-countdownSettledAt<CONFIG.countdownStable)return;
+
+  if(!countdownHoldUntil){
+    countdownHoldUntil=now+CONFIG.countdownHold;
+    return;
+  }
+
+  if(now<countdownHoldUntil)return;
+
+  if(countdownStep<2){
+    countdownStep++;
+
+    const digit=String(3-countdownStep);
+
+    countdownSettledAt=0;
+    countdownHoldUntil=0;
+
+    setTargets(textPoints([digit],{
+      size:Math.min(H*.25,W*.18),
+      maxWidth:.65
+    }));
+
+  }else{
+    countdownComplete=true;
+  }
+}
+
+
+/* =========================================
+   15. HIỆU ỨNG CHỮ PHỤ
+   ========================================= */
+
+function updateSubtitle(now){
+  const text=subtitleContent[scene];
+
+  if(!text||subtitleStarted)return;
+
+  if(isSettled()){
+    if(!settledSince){
+      settledSince=now;
+    }
+
+    if(now-settledSince>=900){
+      subtitleStarted=true;
+      setSubtitle(text);
+
+      requestAnimationFrame(()=>{
+        subtitle.classList.add("show");
+      });
+
+      subtitleFinishedAt=now+CONFIG.subtitleFade;
+    }
+
+  }else{
+    settledSince=0;
+  }
+}
+
+
+/* =========================================
+   16. LỜI CHÚC VÀ BÁNH SINH NHẬT
+   ========================================= */
+
+function updateFinalMessage(now){
+  if(scene!==8||finalMessageStarted)return;
+
+  if(isSettled()){
+
+    if(!heartSettledSince){
+      heartSettledSince=now;
+    }
+
+    if(now-heartSettledSince>=900){
+      finalMessageStarted=true;
+
+      // Lời chúc hiện trước
+      requestAnimationFrame(()=>{
+        finalMessage.classList.add("show");
+      });
+
+      // Bánh sinh nhật xuất hiện sau lời chúc một chút
+      setTimeout(()=>{
+        if(scene===8){
+          finalCake.classList.add("show");
+        }
+      },650);
+    }
+
+  }else{
+    heartSettledSince=0;
+  }
+}
+
+
+/* =========================================
+   17. KIỂM TRA THỜI GIAN CHUYỂN CẢNH
+   ========================================= */
+
+function sceneReadyToLeave(now){
+
+  if(subtitleContent[scene]){
+    if(!subtitleStarted)return false;
+
+    return now>=subtitleFinishedAt+CONFIG.finalHold;
+  }
+
+  if(scene===1){
+    return countdownComplete;
+  }
+
+  const normalDurations={
+    5:8,
+    6:8
+  };
+
+  // Cảnh cuối không tự chuyển
+  if(scene===8)return false;
+
+  return (now-sceneStart)/1000>=
+    (normalDurations[scene]||7);
+}
+
+
+/* =========================================
+   18. THỨ TỰ CÁC CẢNH
+   ========================================= */
+
+const nextScene={
+  1:2,
+  2:4,
+  4:5,
+  5:6,
+  6:7,
+  7:8
+};
+
+
+/* =========================================
+   19. VÒNG LẶP CHÍNH
+   ========================================= */
+
+function tick(now){
+
+  const dt=Math.min(
+    (now-(last||now))/1000,
+    .04
+  );
+
+  last=now;
+
+  if(started){
+
+    if(scene===1){
+      updateCountdown(now);
+    }
+
+    if(scene===2||scene===4||scene===7){
+      updateSubtitle(now);
+    }
+
+    if(scene===8){
+      updateFinalMessage(now);
+    }
+
+    if(!done&&sceneReadyToLeave(now)){
+      begin(nextScene[scene],now);
+    }
+  }
+
+  ctx.fillStyle="rgba(0,0,0,.16)";
+  ctx.fillRect(0,0,W,H);
+
+  if(started&&scene>0){
+
+    matrix(dt);
+
+    particles.forEach(p=>{
+      p.update(dt,now);
+      p.draw(now);
+    });
+
+    drawFinalDecor(now);
+
+    ctx.globalAlpha=1;
+
+  }else{
+
+    ctx.fillStyle="#000";
+    ctx.fillRect(0,0,W,H);
+  }
+
+  requestAnimationFrame(tick);
+}
+
+
+/* =========================================
+   20. XOAY NGANG ĐIỆN THOẠI
+   ========================================= */
+
+function portraitPhone(){
+  const mobile=
+    matchMedia("(pointer:coarse)").matches||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+
+  return mobile&&matchMedia("(orientation:portrait)").matches;
+}
+
+function orientation(){
+
+  if(portraitPhone()){
+    rotate.classList.remove("hide");
+    started=false;
+    return;
+  }
+
+  rotate.classList.add("hide");
+
+  if(scene===0){
+    started=true;
+    begin(1);
+  }else{
+    started=true;
+  }
+}
+
+addEventListener("resize",()=>{
+  resize();
+  orientation();
+});
+
+addEventListener("orientationchange",()=>{
+  setTimeout(()=>{
+    resize();
+    orientation();
+  },180);
+});
+
+
+/* =========================================
+   21. NHẠC NỀN
+   ========================================= */
+
+// Khởi tạo audio
+function initAudio() {
+  if (!audio) {
+    audio = new Audio(CONFIG.audioFile);
+    audio.loop = true;
+    audio.volume = 0.45;
+    audio.preload = "auto";
+  }
+  return audio;
+}
+
+// Cập nhật nút âm thanh
+function updateSoundButton() {
+  soundBtn.innerHTML = audioOn
+    ? "♫ &nbsp; TẮT NHẠC"
+    : "♫ &nbsp; BẬT NHẠC";
+}
+
+// Tự động phát nhạc khi mở website
+async function autoPlayMusic() {
+  if (!CONFIG.audioFile) {
+    soundBtn.textContent = "CHƯA THÊM NHẠC";
+    return;
+  }
+
+  const player = initAudio();
+
+  try {
+    await player.play();
+
+    audioOn = true;
+    updateSoundButton();
+
+  } catch (error) {
+    // Trình duyệt chặn autoplay
+    audioOn = false;
+    updateSoundButton();
+  }
+}
+
+// Nhấn nút để bật hoặc tắt nhạc
+soundBtn.addEventListener("click", async () => {
+  const player = initAudio();
+
+  try {
+    if (audioOn) {
+      player.pause();
+      audioOn = false;
+    } else {
+      await player.play();
+      audioOn = true;
+    }
+
+    updateSoundButton();
+
+  } catch (error) {
+    audioOn = false;
+    updateSoundButton();
+  }
+});
+
+// Chạy ngay khi website khởi động
+autoPlayMusic();
+
+/* =========================================
+   22. KHỞI CHẠY
+   ========================================= */
+
+resize();
+orientation();
+requestAnimationFrame(tick);
+
+</script>
+</body>
+</html>
